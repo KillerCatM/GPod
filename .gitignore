@@ -9,3 +9,6 @@ local.properties
 keystore/
 keystore.properties
 /Shuffle.png
+
+# Secrets
+Token.txt
