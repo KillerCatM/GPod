@@ -430,6 +430,11 @@ class MainActivity : ComponentActivity(), ClickWheelView.Listener {
         screen.invalidate()
     }
 
+    fun toggleMono() {
+        prefs.mono = !prefs.mono
+        screen.invalidate()
+    }
+
     fun toggleShuffle() {
         val next = !shuffleOn()
         controller?.shuffleModeEnabled = next

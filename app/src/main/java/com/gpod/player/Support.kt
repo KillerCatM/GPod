@@ -40,6 +40,10 @@ class Prefs(ctx: Context) {
     var shuffle: Boolean
         get() = sp.getBoolean("shuffle", false)
         set(v) = sp.edit().putBoolean("shuffle", v).apply()
+    /** Mix left + right into both ears. */
+    var mono: Boolean
+        get() = sp.getBoolean("mono", false)
+        set(v) = sp.edit().putBoolean("mono", v).apply()
 
     /** 0 off, 1 light, 2 medium, 3 strong */
     var haptics: Int

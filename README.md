@@ -42,7 +42,7 @@ A Local MP3 player for Android inspired by the iPod Classic UI.
 ### Now Playing
 - Album art, title, artist, album, track number, and a progress bar with elapsed and remaining time
 - The wheel controls volume; press the center button to switch it to scrubbing
-- Tap the shuffle and repeat icons to toggle them (repeat cycles Off → All → One)
+- Tap the mono, shuffle, and repeat icons to toggle them (repeat cycles Off → All → One)
 
 ### Interface
 - Header shows play state and a battery icon
@@ -54,6 +54,7 @@ A Local MP3 player for Android inspired by the iPod Classic UI.
 ### Playback
 - Runs in the background with a media notification and lock-screen controls
 - Pauses when headphones are unplugged
+- Mono audio mode mixes left and right into both ears (also in Settings)
 - Queue and position are restored when you reopen the app and select Now Playing
 
 ## Install

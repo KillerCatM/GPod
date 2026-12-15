@@ -280,6 +280,7 @@ class NowPlayingPage(private val host: MainActivity) : Page("Now Playing") {
     private var volumeUntil = 0L
     private val repeatHit = RectF()
     private val shuffleHit = RectF()
+    private val monoHit = RectF()
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var barKey = Float.NaN
@@ -321,6 +322,7 @@ class NowPlayingPage(private val host: MainActivity) : Page("Now Playing") {
         when {
             repeatHit.contains(x, y) -> host.cycleRepeat()
             shuffleHit.contains(x, y) -> host.toggleShuffle()
+            monoHit.contains(x, y) -> host.toggleMono()
             else -> return false
         }
         return true
@@ -346,16 +348,19 @@ class NowPlayingPage(private val host: MainActivity) : Page("Now Playing") {
         val countY = pad + small.textSize * 0.85f
         c.drawText("${ctl.currentMediaItemIndex + 1} of ${ctl.mediaItemCount}", pad * 1.4f, countY, small)
 
-        // shuffle + repeat (tap to change)
+        // mono + shuffle + repeat (tap to change)
         val iconS = h * 0.11f
         val iy = pad * 0.45f
         val rx = w - pad * 1.2f - iconS
         val sx = rx - iconS * 1.35f
+        val mx = sx - iconS * 1.35f
         drawRepeat(c, rx, iy, iconS, ctl.repeatMode)
         drawShuffle(c, sx, iy, iconS, ctl.shuffleModeEnabled)
+        drawMono(c, mx, iy, iconS, host.prefs.mono)
         val grow = iconS * 0.3f
         repeatHit.set(rx - grow * 0.5f, 0f, rx + iconS + grow, iy + iconS + grow)
-        shuffleHit.set(sx - grow, 0f, rx - grow * 0.5f, iy + iconS + grow)
+        shuffleHit.set(sx - grow * 0.5f, 0f, rx - grow * 0.5f, iy + iconS + grow)
+        monoHit.set(mx - grow, 0f, sx - grow * 0.5f, iy + iconS + grow)
 
         // bottom bar position (computed first so the art can be centered above it).
         // Times sit well clear of the bottom edge; the bar sits just above them.
@@ -508,6 +513,31 @@ class NowPlayingPage(private val host: MainActivity) : Page("Now Playing") {
         p.reset()
         p.moveTo(x + s * 0.72f, y + s * 0.16f); p.lineTo(x + s * 0.95f, y + s * 0.3f); p.lineTo(x + s * 0.72f, y + s * 0.44f); p.close()
         p.moveTo(x + s * 0.72f, y + s * 0.56f); p.lineTo(x + s * 0.95f, y + s * 0.7f); p.lineTo(x + s * 0.72f, y + s * 0.84f); p.close()
+        c.drawPath(p, f)
+    }
+
+    /** Two channels merging into one: overlapping rings with the shared lens filled. */
+    private fun drawMono(c: Canvas, x: Float, y: Float, s: Float, on: Boolean) {
+        val st = screen.stroke
+        st.color = iconColor(on)
+        st.strokeWidth = s * 0.1f
+        val r = s * 0.27f
+        val cy = y + s * 0.5f
+        c.drawCircle(x + s * 0.33f, cy, r, st)
+        c.drawCircle(x + s * 0.67f, cy, r, st)
+        val f = screen.fill
+        f.color = iconColor(on)
+        val p = screen.path
+        p.reset()
+        // lens where the circles overlap (centers 0.34s apart, radius 0.27s)
+        val hx = s * 0.17f
+        val hy = kotlin.math.sqrt(r * r - hx * hx)
+        val sweep = Math.toDegrees(kotlin.math.asin((hy / r).toDouble())).toFloat()
+        tmp.set(x + s * 0.33f - r, cy - r, x + s * 0.33f + r, cy + r)
+        p.arcTo(tmp, -sweep, sweep * 2, true)
+        tmp.set(x + s * 0.67f - r, cy - r, x + s * 0.67f + r, cy + r)
+        p.arcTo(tmp, 180f - sweep, sweep * 2)
+        p.close()
         c.drawPath(p, f)
     }
 
@@ -725,6 +755,7 @@ object Menus {
             listOf(
                 MenuItem("Shuffle", value = { if (h.shuffleOn()) "Songs" else "Off" }) { h.toggleShuffle() },
                 MenuItem("Repeat", value = { repeatName(h.repeatMode()) }) { h.cycleRepeat() },
+                MenuItem("Mono Audio", value = { if (p.mono) "On" else "Off" }) { h.toggleMono() },
                 MenuItem("Haptics", value = { arrayOf("Off", "Light", "Medium", "Strong")[p.haptics] }) {
                     p.haptics = (p.haptics + 1) % 4
                 },
