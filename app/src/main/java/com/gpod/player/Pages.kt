@@ -21,7 +21,7 @@ abstract class Page(open val title: String) {
     open fun onShow() {}
     /** MENU pressed; return true if the page handled it (otherwise we go back). */
     open fun onMenu(): Boolean = false
-    /** ⏮/⏭ pressed while nothing is playing; return true if the page used it (otherwise skip track). */
+    /** ⏮/⏭ pressed; return true if the page used it (otherwise skip track). */
     open fun onSkip(dir: Int): Boolean = false
     /** Center button held; return true if handled (otherwise it acts as select). */
     open fun onHoldSelect(): Boolean = false
@@ -54,7 +54,7 @@ class MenuPage(
     private val dynamic: Boolean = false,
     private val emptyText: () -> String = { "No items" },
     private val artProvider: (() -> Bitmap?)? = null,
-    /** Alphabetical list: ⏮/⏭ jump by letter when nothing is playing. */
+    /** Alphabetical list: ⏮/⏭ jump by letter instead of skipping tracks. */
     private val letterJump: Boolean = false,
     private val provider: () -> List<MenuItem>,
 ) : Page(title) {

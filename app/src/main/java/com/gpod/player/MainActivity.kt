@@ -559,10 +559,11 @@ class MainActivity : ComponentActivity(), ClickWheelView.Listener {
             ClickWheelView.Button.MENU -> if (!screen.top.onMenu()) screen.pop()
             ClickWheelView.Button.CENTER -> screen.top.onSelect()
             ClickWheelView.Button.PLAY -> togglePlay()
-            // When nothing is playing, pages like Cover Flow can use ⏮/⏭ to jump by letter.
-            ClickWheelView.Button.NEXT -> if (controller?.isPlaying == true || !screen.top.onSkip(1))
+            // Alphabetical pages (Songs, Artists, Cover Flow, ...) use ⏮/⏭ to jump by letter,
+            // even while playing; elsewhere they skip tracks.
+            ClickWheelView.Button.NEXT -> if (!screen.top.onSkip(1))
                 controller?.takeIf { it.mediaItemCount > 0 }?.seekToNext()
-            ClickWheelView.Button.PREV -> if (controller?.isPlaying == true || !screen.top.onSkip(-1))
+            ClickWheelView.Button.PREV -> if (!screen.top.onSkip(-1))
                 controller?.takeIf { it.mediaItemCount > 0 }?.seekToPrevious()
         }
         screen.invalidate()
